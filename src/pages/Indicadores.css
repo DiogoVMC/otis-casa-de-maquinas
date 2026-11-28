@@ -134,3 +134,8 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.indicadores-tela {
+  min-height: 100vh;
+  background-color: var(--cor-branco);
+}

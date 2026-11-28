@@ -443,3 +443,7 @@
   justify-content: center;
   min-height: 200px;
 }
+
+.despacho {
+  background-color: var(--cor-branco);
+}

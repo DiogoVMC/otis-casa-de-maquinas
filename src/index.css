@@ -71,7 +71,7 @@ body {
   font-size: 15px;
   line-height: 1.5;
   color: var(--cor-primaria);
-  background-color: var(--cor-branco);
+  background-color: var(--cor-fundo-2);
 }
 
 a {
@@ -357,11 +357,22 @@ textarea.form-control {
 .tela-celular {
   display: flex;
   flex-direction: column;
-  max-width: 390px;
   min-height: 100vh;
-  margin: 0 auto;
   font-size: 15px;
   background-color: var(--cor-branco);
+}
+
+/* Tablet e computador: a tela do técnico e da portaria vira um cartão no meio */
+@media (min-width: 761px) {
+  .tela-celular {
+    max-width: 600px;
+    min-height: calc(100vh - 64px);
+    margin: 32px auto;
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--canto-g);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  }
 }
 
 /* Parte de baixo da tela: ocupa o espaço que sobra */
