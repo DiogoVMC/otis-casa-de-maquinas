@@ -14,15 +14,37 @@ import { acharTecnico, codigoDoQr } from './dados/regras.js'
 const parametros = new URLSearchParams(window.location.search)
 const elevadorDoLink = codigoDoQr(parametros.get('elevador') || '')
 
+// Login de cada aba. O sessionStorage é separado por aba e não some ao atualizar a página,
+// então uma aba pode ficar na central e outra no técnico.
+const CHAVE_SESSAO = 'casa-de-maquinas-sessao'
+const sessaoSalva = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || '{}')
+const usuarioSalvo = usuarios.find((u) => u.id === sessaoSalva.usuarioId) || null
+
+let telaInicial = 'inicio'
+if (usuarioSalvo) {
+  telaInicial = sessaoSalva.tela
+}
+if (elevadorDoLink) {
+  telaInicial = 'portaria'
+}
+
 function App() {
   const [dados, setDados] = useState(carregarDados)
-  const [usuario, setUsuario] = useState(null)
-  const [tela, setTela] = useState(elevadorDoLink ? 'portaria' : 'inicio')
+  const [usuario, setUsuario] = useState(usuarioSalvo)
+  const [tela, setTela] = useState(telaInicial)
   const [elevadorDaPortaria, setElevadorDaPortaria] = useState(elevadorDoLink)
 
   useEffect(() => {
     salvarDados(dados)
   }, [dados])
+
+  useEffect(() => {
+    if (usuario) {
+      sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify({ usuarioId: usuario.id, tela: tela }))
+    } else {
+      sessionStorage.removeItem(CHAVE_SESSAO)
+    }
+  }, [usuario, tela])
 
   // Quando outra aba muda os dados (central numa aba, técnico na outra), esta aba atualiza
   useEffect(() => {
