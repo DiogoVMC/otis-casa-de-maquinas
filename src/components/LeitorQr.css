@@ -1,0 +1,27 @@
+.leitor,
+.leitor-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+
+.leitor-camera {
+  width: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  background-color: var(--cor-primaria);
+  border-radius: var(--canto-g);
+}
+
+.leitor-camera video {
+  width: 100% !important;
+}
+
+.leitor-digitar {
+  padding-top: var(--espaco-12);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.leitor-digitar .btn {
+  min-height: 44px;
+}

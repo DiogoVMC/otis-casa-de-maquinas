@@ -1,66 +1,218 @@
-import { useState } from 'react'
-import LoginCentral from './pages/LoginCentral.jsx'
-import LoginTecnico from './pages/LoginTecnico.jsx'
+import { useState, useEffect } from 'react'
+import Inicio from './pages/Inicio.jsx'
+import Login from './pages/Login.jsx'
 import Despacho from './pages/Despacho.jsx'
+import Indicadores from './pages/Indicadores.jsx'
+import Etiquetas from './pages/Etiquetas.jsx'
 import Portaria from './pages/Portaria.jsx'
 import Tecnico from './pages/Tecnico.jsx'
-import './App.css'
+import { carregarDados, salvarDados, restaurarDados, chaveDosDados } from './dados/armazenamento.js'
+import { usuarios } from './dados/dadosIniciais.js'
+import { acharTecnico, codigoDoQr } from './dados/regras.js'
 
-// TEMPORÁRIO: enquanto não tem rotas (react-router) nem login funcionando,
-// esta barrinha no canto serve só para eu ver cada tela.
+// Se a pessoa abriu o link de um QR (?elevador=EL-0418), já começa na portaria
+const parametros = new URLSearchParams(window.location.search)
+const elevadorDoLink = codigoDoQr(parametros.get('elevador') || '')
+
 function App() {
-  const [tela, setTela] = useState('a1')
+  const [dados, setDados] = useState(carregarDados)
+  const [usuario, setUsuario] = useState(null)
+  const [tela, setTela] = useState(elevadorDoLink ? 'portaria' : 'inicio')
+  const [elevadorDaPortaria, setElevadorDaPortaria] = useState(elevadorDoLink)
+
+  useEffect(() => {
+    salvarDados(dados)
+  }, [dados])
+
+  // Quando outra aba muda os dados (central numa aba, técnico na outra), esta aba atualiza
+  useEffect(() => {
+    function quandoOutraAbaMudar(evento) {
+      if (evento.key === chaveDosDados && evento.newValue) {
+        setDados(JSON.parse(evento.newValue))
+      }
+    }
+    window.addEventListener('storage', quandoOutraAbaMudar)
+    return () => window.removeEventListener('storage', quandoOutraAbaMudar)
+  }, [])
+
+  // Muda uma ocorrência e guarda o que aconteceu no histórico
+  function atualizarOcorrencia(id, mudancas, textoDoEvento) {
+    setDados((atual) => ({
+      ...atual,
+      ocorrencias: atual.ocorrencias.map((oc) =>
+        oc.id === id
+          ? { ...oc, ...mudancas, eventos: [...oc.eventos, { hora: Date.now(), texto: textoDoEvento }] }
+          : oc,
+      ),
+    }))
+  }
+
+  function criarOcorrencia(novos) {
+    const id = 'OC-' + String(dados.proximoNumero).padStart(4, '0')
+    const agora = Date.now()
+    const ocorrencia = {
+      id: id,
+      elevador: novos.elevador,
+      tipo: novos.tipo,
+      andar: novos.andar,
+      status: 'aberta',
+      tecnicoId: null,
+      quemAbriu: novos.quemAbriu,
+      origem: novos.origem,
+      descricao: novos.descricao,
+      relato: '',
+      motivoDevolucao: '',
+      motivoRecusa: '',
+      mantidoPelaCentral: false,
+      recusas: 0,
+      abertaEm: agora,
+      aceitaEm: null,
+      chegadaEm: null,
+      fechadaEm: null,
+      eventos: [{ hora: agora, texto: 'Aberta · ' + novos.origem }],
+      mensagens: [],
+    }
+    setDados((atual) => ({
+      ...atual,
+      proximoNumero: atual.proximoNumero + 1,
+      ocorrencias: [ocorrencia, ...atual.ocorrencias],
+    }))
+    return id
+  }
+
+  function nomeDoTecnico(id) {
+    return acharTecnico(id).nome
+  }
+
+  const acoes = {
+    criarOcorrencia: criarOcorrencia,
+
+    enviarTecnico: (id, tecnicoId) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'enviado', tecnicoId: tecnicoId, mantidoPelaCentral: false },
+        'Enviado para ' + nomeDoTecnico(tecnicoId),
+      ),
+
+    trocarTecnico: (id, tecnicoAntigo, tecnicoNovo, motivo) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'enviado', tecnicoId: tecnicoNovo, aceitaEm: null, mantidoPelaCentral: false },
+        'Técnico trocado: ' + nomeDoTecnico(tecnicoAntigo) + ' → ' + nomeDoTecnico(tecnicoNovo) +
+          (motivo ? ' · motivo: ' + motivo : ''),
+      ),
+
+    aceitar: (id, tecnicoId) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'acaminho', aceitaEm: Date.now() },
+        nomeDoTecnico(tecnicoId) + ' aceitou e está a caminho',
+      ),
+
+    recusar: (id, tecnicoId, motivo, recusasAntes) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'recusa', motivoRecusa: motivo, recusas: recusasAntes + 1 },
+        nomeDoTecnico(tecnicoId) + ' recusou: ' + motivo,
+      ),
+
+    aprovarRecusa: (id, tecnicoId) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'aberta', tecnicoId: null, motivoRecusa: '' },
+        'Central aceitou a recusa de ' + nomeDoTecnico(tecnicoId),
+      ),
+
+    manterTecnico: (id, tecnicoId) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'acaminho', aceitaEm: Date.now(), mantidoPelaCentral: true },
+        'Central não aceitou a recusa e manteve ' + nomeDoTecnico(tecnicoId),
+      ),
+
+    informarChegada: (id) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'nolocal', chegadaEm: Date.now() },
+        'Técnico leu o QR da cabine e está no local',
+      ),
+
+    enviarRelatorio: (id, relato, liberado) =>
+      atualizarOcorrencia(
+        id,
+        { status: 'encerramento', relato: relato, motivoDevolucao: '' },
+        'Técnico enviou o relatório' + (liberado ? ' · elevador liberado' : ' · elevador ainda parado'),
+      ),
+
+    confirmarEncerramento: (id) =>
+      atualizarOcorrencia(id, { status: 'resolvida', fechadaEm: Date.now() }, 'Central conferiu e encerrou'),
+
+    devolver: (id, motivo) =>
+      atualizarOcorrencia(id, { status: 'devolvida', motivoDevolucao: motivo }, 'Central devolveu: ' + motivo),
+
+    enviarMensagem: (id, papel, nome, texto) =>
+      setDados((atual) => ({
+        ...atual,
+        ocorrencias: atual.ocorrencias.map((oc) =>
+          oc.id === id
+            ? { ...oc, mensagens: [...oc.mensagens, { papel: papel, nome: nome, texto: texto, hora: Date.now() }] }
+            : oc,
+        ),
+      })),
+
+    mudarDisponibilidade: (tecnicoId, disponivel) =>
+      setDados((atual) => ({
+        ...atual,
+        tecnicosDisponiveis: disponivel
+          ? [...atual.tecnicosDisponiveis, tecnicoId]
+          : atual.tecnicosDisponiveis.filter((id) => id !== tecnicoId),
+      })),
+  }
+
+  // Login único: o perfil do usuário decide para qual tela ele vai
+  function entrar(login, senha) {
+    const achado = usuarios.find((u) => u.login === login && u.senha === senha)
+    if (!achado) {
+      return false
+    }
+    setUsuario(achado)
+    setTela(achado.perfil === 'tecnico' ? 'tecnico' : 'despacho')
+    return true
+  }
+
+  function sair() {
+    setUsuario(null)
+    setTela('inicio')
+  }
+
+  function voltarAoInicio() {
+    // tira o ?elevador= do endereço para não voltar direto para a portaria
+    window.history.replaceState(null, '', window.location.pathname)
+    setElevadorDaPortaria('')
+    sair()
+  }
+
+  function restaurar() {
+    setDados(restaurarDados())
+  }
 
   return (
     <>
-      {tela === 'a1' && <LoginCentral />}
-      {tela === 'a2' && <LoginTecnico />}
-      {tela === 'despacho' && <Despacho perfil="admin" />}
-      {tela === 'a3' && <Despacho perfil="operador" />}
-      {tela === 'c1' && <Despacho perfil="admin" mostrarJanela />}
-
-      {tela === 'b1' && <Portaria etapa="tipo" />}
-      {tela === 'b2' && <Portaria etapa="andar" />}
-      {tela === 'b3' && <Portaria etapa="fim" />}
-
-      {tela === 't1' && <Tecnico etapa="chamado" />}
-      {tela === 't2' && <Tecnico etapa="scan" />}
-      {tela === 't2b' && <Tecnico etapa="qrErrado" />}
-      {tela === 't3' && <Tecnico etapa="chegada" />}
-      {tela === 't4' && <Tecnico etapa="relatorio" />}
-      {tela === 't5' && <Tecnico etapa="aguardando" />}
-      {tela === 't6' && <Tecnico etapa="devolvida" />}
-      {tela === 't7' && <Tecnico etapa="encerrada" />}
-
-      <div className="seletor-telas">
-        <label htmlFor="seletor">Ver tela:</label>
-        <select id="seletor" value={tela} onChange={(e) => setTela(e.target.value)}>
-          <optgroup label="A · Acesso">
-            <option value="a1">A1 · Login da central</option>
-            <option value="a2">A2 · Login do técnico</option>
-            <option value="a3">A3 · Despacho do operador</option>
-          </optgroup>
-          <optgroup label="Central">
-            <option value="despacho">Despacho (admin)</option>
-            <option value="c1">C1 · Registrar ligação</option>
-          </optgroup>
-          <optgroup label="B · Portaria (QR)">
-            <option value="b1">B1 · O que aconteceu</option>
-            <option value="b2">B2 · Qual andar</option>
-            <option value="b3">B3 · Chamado aberto</option>
-          </optgroup>
-          <optgroup label="T · Técnico (celular)">
-            <option value="t1">T1 · Recebe o chamado</option>
-            <option value="t2">T2 · Lê o QR</option>
-            <option value="t2b">T2b · QR errado</option>
-            <option value="t3">T3 · Chegada enviada</option>
-            <option value="t4">T4 · Relatório</option>
-            <option value="t5">T5 · Aguardando central</option>
-            <option value="t6">T6 · Devolvida</option>
-            <option value="t7">T7 · Encerrada</option>
-          </optgroup>
-        </select>
-      </div>
+      {tela === 'inicio' && (
+        <Inicio irParaLogin={() => setTela('login')} irParaPortaria={() => setTela('portaria')} restaurar={restaurar} />
+      )}
+      {tela === 'login' && <Login entrar={entrar} voltar={sair} />}
+      {tela === 'portaria' && (
+        <Portaria elevadorDoLink={elevadorDaPortaria} dados={dados} acoes={acoes} voltar={voltarAoInicio} />
+      )}
+      {tela === 'despacho' && (
+        <Despacho usuario={usuario} tela={tela} irPara={setTela} sair={sair} dados={dados} acoes={acoes} />
+      )}
+      {tela === 'indicadores' && (
+        <Indicadores usuario={usuario} tela={tela} irPara={setTela} sair={sair} dados={dados} />
+      )}
+      {tela === 'etiquetas' && <Etiquetas usuario={usuario} tela={tela} irPara={setTela} sair={sair} />}
+      {tela === 'tecnico' && <Tecnico usuario={usuario} dados={dados} acoes={acoes} sair={sair} />}
     </>
   )
 }

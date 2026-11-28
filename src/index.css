@@ -5,10 +5,13 @@
    ========================================================= */
 
 :root {
-  /* ---------- Fontes ---------- */
-  --fonte-principal: 'Barlow', system-ui, sans-serif;               /* texto, botões, campos */
-  --fonte-titulo: 'Barlow Semi Condensed', 'Barlow', sans-serif;    /* títulos e logo */
-  --fonte-codigo: 'IBM Plex Mono', monospace;                       /* códigos, horários, P1-P4 */
+  /* ---------- Fontes ----------
+     Fonte do próprio aparelho: Roboto/Samsung no Android,
+     San Francisco no iPhone e Segoe UI no Windows.
+     Fica com cara de aplicativo do celular e não precisa baixar nada. */
+  --fonte-principal: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fonte-titulo: var(--fonte-principal);
+  --fonte-codigo: var(--fonte-principal);
 
   /* ---------- Cores base ---------- */
   --cor-primaria: #18181b;          /* Tinta: texto e botão principal */
@@ -67,7 +70,7 @@
 body {
   margin: 0;
   font-family: var(--fonte-principal);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--cor-primaria);
   background-color: var(--cor-branco);
@@ -90,7 +93,6 @@ a:hover {
   font-family: var(--fonte-titulo);
   font-size: 19px;
   font-weight: 700;
-  letter-spacing: 0.01em;
 }
 
 .titulo-h1 {
@@ -124,8 +126,6 @@ a:hover {
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--cor-secundaria);
 }
 
@@ -148,6 +148,7 @@ a:hover {
 
 .codigo {
   font-family: var(--fonte-codigo);
+  font-variant-numeric: tabular-nums; /* números com a mesma largura (horários alinhados) */
   font-size: 13px;
   color: var(--cor-secundaria);
 }
@@ -244,21 +245,6 @@ a:hover {
   border-radius: var(--canto-g);
 }
 
-/* Botões "Simular: ..." - só existem para a demonstração.
-   A borda tracejada mostra que não fazem parte do sistema de verdade. */
-.btn-simular {
-  --bs-btn-color: var(--cor-primaria);
-  --bs-btn-bg: var(--cor-branco);
-  --bs-btn-border-color: var(--cor-borda-forte);
-  --bs-btn-hover-color: var(--cor-primaria);
-  --bs-btn-hover-bg: var(--cor-fundo-2);
-  --bs-btn-hover-border-color: var(--cor-borda-forte);
-  min-height: 44px;
-  font-size: 15px;
-  border-style: dashed;
-  border-radius: var(--canto-g);
-}
-
 /* =========================================================
    CAMPOS (por cima do .form-control do Bootstrap)
    ========================================================= */
@@ -302,7 +288,7 @@ textarea.form-control {
   padding: 2px 8px;
   font-family: var(--fonte-codigo);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 700;
   text-align: center;
   border-radius: var(--canto-p);
 }
@@ -410,4 +396,53 @@ textarea.form-control {
 .tela-celular .form-check-input:checked {
   background-color: var(--cor-primaria);
   border-color: var(--cor-primaria);
+}
+
+/* =========================================================
+   MENSAGENS DE FORMULÁRIO E BOTÃO COM CARA DE LINK
+   ========================================================= */
+
+.mensagem-erro {
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--p1-texto);
+  background-color: var(--p1-fundo);
+  border-radius: var(--canto-m);
+}
+
+.mensagem-sucesso {
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--status-resolvida-texto);
+  background-color: var(--status-resolvida-fundo);
+  border-radius: var(--canto-m);
+}
+
+/* Texto de erro embaixo de um campo */
+.erro-campo {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--p1-texto);
+}
+
+/* Campo com erro: borda vermelha */
+.form-control.campo-com-erro,
+.form-select.campo-com-erro {
+  border-color: var(--p1-texto);
+}
+
+/* Botão que parece um link (para ações que não mudam de página) */
+.botao-link {
+  padding: 0;
+  font-family: var(--fonte-principal);
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--cor-link);
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+}
+
+.botao-link:hover {
+  color: var(--cor-link-hover);
 }

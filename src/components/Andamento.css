@@ -1,0 +1,88 @@
+/* Barra de andamento: 6 etapas lado a lado, ligadas por uma linha */
+
+.andamento {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.andamento-etapa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+/* Linha entre uma bolinha e a próxima */
+.andamento-etapa::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 50%;
+  left: -50%;
+  height: 2px;
+  background-color: var(--cor-borda);
+}
+
+.andamento-etapa:first-child::before {
+  display: none;
+}
+
+.andamento-etapa.feita::before,
+.andamento-etapa.atual::before {
+  background-color: var(--cor-primaria);
+}
+
+.andamento-bolinha {
+  position: relative;
+  z-index: 1; /* fica por cima da linha */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-family: var(--fonte-codigo);
+  font-size: 12px;
+  color: var(--cor-cinza-claro);
+  background-color: var(--cor-branco);
+  border: 2px solid var(--cor-borda);
+  border-radius: 50%;
+}
+
+.andamento-etapa.feita .andamento-bolinha {
+  color: var(--cor-branco);
+  background-color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+
+/* Etapa atual: amarela, a mesma cor da faixa do topo */
+.andamento-etapa.atual .andamento-bolinha {
+  color: var(--cor-primaria);
+  background-color: var(--cor-amarelo);
+  border-color: var(--cor-primaria);
+}
+
+.andamento-nome {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--cor-cinza-claro);
+}
+
+.andamento-etapa.feita .andamento-nome {
+  color: var(--cor-secundaria);
+}
+
+.andamento-etapa.atual .andamento-nome {
+  font-weight: 600;
+  color: var(--cor-primaria);
+}
+
+@media (min-width: 761px) {
+  .andamento-nome {
+    font-size: 12px;
+  }
+}

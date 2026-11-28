@@ -1,184 +1,307 @@
+import { useState } from 'react'
+import {
+  status,
+  acharTipo,
+  acharElevador,
+  acharPredio,
+  prioridadeDe,
+  textoPrazo,
+  ocorrenciaDoTecnico,
+  contarOcorrenciasDoElevador,
+  nomeDoLocal,
+  horaDe,
+} from '../dados/regras.js'
+import Andamento from '../components/Andamento.jsx'
+import Conversa from '../components/Conversa.jsx'
+import LeitorQr from '../components/LeitorQr.jsx'
 import './Tecnico.css'
 
-// Telas T - Celular do técnico
-// etapa: "chamado" (T1), "scan" (T2), "qrErrado" (T2b), "chegada" (T3),
-//        "relatorio" (T4), "aguardando" (T5), "devolvida" (T6), "encerrada" (T7)
-// Por enquanto é só o visual: os botões ainda não trocam de etapa.
+// Celular do técnico. A tela muda conforme o status do chamado dele.
+function Tecnico({ usuario, dados, acoes, sair }) {
+  const [lendoQr, setLendoQr] = useState(false)
+  const [qrErrado, setQrErrado] = useState('')
+  const [recusando, setRecusando] = useState(false)
+  const [motivoRecusa, setMotivoRecusa] = useState('')
+  const [erroRecusa, setErroRecusa] = useState('')
+  const [relato, setRelato] = useState('')
+  const [liberado, setLiberado] = useState(false)
+  const [erroRelato, setErroRelato] = useState('')
 
-// Etiqueta de status que aparece no topo, conforme a etapa
-const statusDaEtapa = {
-  chamado: { texto: 'A caminho', classe: 'status-andamento' },
-  scan: { texto: 'A caminho', classe: 'status-andamento' },
-  qrErrado: { texto: 'A caminho', classe: 'status-andamento' },
-  chegada: { texto: 'Chegada a confirmar', classe: 'status-confirmar' },
-  relatorio: { texto: 'No local', classe: 'status-andamento' },
-  devolvida: { texto: 'No local', classe: 'status-andamento' },
-  aguardando: { texto: 'Encerramento a confirmar', classe: 'status-confirmar' },
-  encerrada: { texto: 'Resolvida', classe: 'status-resolvida' },
-}
+  const tecnicoId = usuario.tecnicoId
+  const ocorrencia = ocorrenciaDoTecnico(tecnicoId, dados.ocorrencias)
+  const disponivel = dados.tecnicosDisponiveis.includes(tecnicoId)
 
-const relatoExemplo =
-  'Passageiros liberados às 02:39 pelo resgate manual. Ajustei o freio e o nivelamento entre o 7º e o 8º. Recomendo preventiva na porta do 8º.'
+  const encerradas = dados.ocorrencias.filter((oc) => oc.tecnicoId === tecnicoId && oc.status === 'resolvida')
+  const ultimaEncerrada = encerradas.sort((a, b) => b.fechadaEm - a.fechadaEm)[0]
 
-function Tecnico({ etapa }) {
-  const status = statusDaEtapa[etapa]
+  const barra = (
+    <div className="tecnico-barra d-flex justify-content-between align-items-center">
+      <span>{usuario.nome} · técnico</span>
+      <button type="button" className="botao-link" onClick={sair}>Sair</button>
+    </div>
+  )
+
+  // ---------- Sem chamado: tela de espera com Ficar disponível / Pausar ----------
+  if (!ocorrencia) {
+    return (
+      <div className="tela-celular">
+        <div className="faixa-amarela"></div>
+        {barra}
+        <div className="tela-celular-corpo">
+          <h1 className="titulo-h1-celular">Nenhum chamado agora</h1>
+
+          {ultimaEncerrada && (
+            <p className="caixa-sucesso tecnico-mensagem m-0">
+              A central encerrou o <span className="codigo">{ultimaEncerrada.id}</span> às{' '}
+              {horaDe(ultimaEncerrada.fechadaEm)}.
+            </p>
+          )}
+
+          <div className={disponivel ? 'tecnico-disponivel ligado' : 'tecnico-disponivel'}>
+            {disponivel ? (
+              <>
+                <strong>Você está disponível.</strong>
+                <span className="tecnico-mensagem">Quando a central enviar um chamado, ele aparece aqui.</span>
+                <button type="button" className="btn btn-neutro btn-celular w-100" onClick={() => acoes.mudarDisponibilidade(tecnicoId, false)}>
+                  Pausar
+                </button>
+              </>
+            ) : (
+              <>
+                <strong>Você está indisponível.</strong>
+                <span className="tecnico-mensagem">A central só consegue te enviar chamados depois que você ficar disponível.</span>
+                <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => acoes.mudarDisponibilidade(tecnicoId, true)}>
+                  Ficar disponível
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ---------- Com chamado ----------
+  const elevador = acharElevador(ocorrencia.elevador)
+  const predio = acharPredio(elevador.predioId)
+  const tipo = acharTipo(ocorrencia.tipo)
+  const prioridade = prioridadeDe(ocorrencia)
+  const situacao = status[ocorrencia.status]
+  const totalNoElevador = contarOcorrenciasDoElevador(ocorrencia.elevador, dados.ocorrencias)
+  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(predio.endereco)
+
+  function recusar(evento) {
+    evento.preventDefault()
+    if (motivoRecusa.trim().length < 5) {
+      setErroRecusa('Escreva o motivo da recusa.')
+      return
+    }
+    acoes.recusar(ocorrencia.id, tecnicoId, motivoRecusa.trim(), ocorrencia.recusas)
+    setRecusando(false)
+    setMotivoRecusa('')
+    setErroRecusa('')
+  }
+
+  // Só registra a chegada se o QR for do elevador do chamado
+  function lerQr(codigoLido) {
+    setLendoQr(false)
+    if (codigoLido === ocorrencia.elevador) {
+      setQrErrado('')
+      acoes.informarChegada(ocorrencia.id)
+    } else {
+      setQrErrado(codigoLido)
+    }
+  }
+
+  function enviarRelatorio(evento) {
+    evento.preventDefault()
+    if (relato.trim().length < 10) {
+      setErroRelato('Conte o que foi feito (pelo menos 10 letras).')
+      return
+    }
+    acoes.enviarRelatorio(ocorrencia.id, relato.trim(), liberado)
+    setErroRelato('')
+    setRelato('')
+    setLiberado(false)
+  }
+
+  const dadosDoChamado = (
+    <dl className="tecnico-dados m-0">
+      <dt>Endereço</dt>
+      <dd>{predio.endereco}</dd>
+      <dt>Onde parou</dt>
+      <dd className="fw-semibold">
+        {ocorrencia.andar ? (ocorrencia.andar === 'T' ? 'Térreo' : 'Andar ' + ocorrencia.andar) : 'Não informado'}
+      </dd>
+      <dt>Prazo</dt>
+      <dd>{textoPrazo(prioridade)}</dd>
+      <dt>Quem abriu</dt>
+      <dd>{ocorrencia.quemAbriu}</dd>
+      <dt>Histórico</dt>
+      <dd>{totalNoElevador === 1 ? '1º chamado deste elevador em 30 dias' : totalNoElevador + ' chamados deste elevador em 30 dias'}</dd>
+    </dl>
+  )
 
   return (
     <div className="tela-celular">
       <div className="faixa-amarela"></div>
+      {barra}
 
-      {/* Barra do técnico logado */}
-      <div className="tecnico-barra d-flex justify-content-between align-items-center">
-        <span>Carlos Mendes · técnico</span>
-        <a href="#">Sair</a>
-      </div>
-
-      {/* Resumo do chamado (igual em todas as etapas) */}
       <div className="tecnico-chamado">
         <div className="d-flex align-items-center gap-2">
-          <span className="etiqueta-prioridade etiqueta-p1">P1</span>
-          <span className="codigo">OC-1042</span>
-          <span className={'etiqueta-status tecnico-status ms-auto ' + status.classe}>{status.texto}</span>
+          <span className={'etiqueta-prioridade etiqueta-p' + prioridade}>P{prioridade}</span>
+          <span className="codigo">{ocorrencia.id}</span>
+          <span className={'etiqueta-status tecnico-status ms-auto ' + situacao.classe}>{situacao.texto}</span>
         </div>
-        <p className="titulo-h1-celular">Passageiro preso</p>
-        <p className="m-0">Ed. Horizonte · Elevador B</p>
+        <p className="titulo-h1-celular">{tipo.texto}</p>
+        <p className="m-0">{nomeDoLocal(ocorrencia.elevador)}</p>
       </div>
 
-      {/* ---------- T1: recebeu o chamado ---------- */}
-      {etapa === 'chamado' && (
-        <div className="tela-celular-corpo">
-          <dl className="tecnico-dados m-0">
-            <dt>Endereço</dt>
-            <dd>Rua das Acácias, 210 — Jardim Paulista</dd>
-            <dt>Onde parou</dt>
-            <dd className="fw-semibold">Entre o 7º e o 8º</dd>
-            <dt>Contato</dt>
-            <dd>Portaria · Sr. João</dd>
-            <dt>Histórico</dt>
-            <dd>4ª ocorrência em 30 dias</dd>
-          </dl>
+      <div className="tecnico-andamento">
+        <Andamento statusAtual={ocorrencia.status} />
+      </div>
 
-          <a
-            href="https://www.google.com/maps/search/?api=1&query=Rua+das+Acacias+210"
-            className="btn btn-secundario btn-grande w-100"
-          >
-            Abrir rota no mapa
-          </a>
+      <div className="tela-celular-corpo">
+        {/* ---------- Chamado novo: aceitar ou recusar ---------- */}
+        {ocorrencia.status === 'enviado' && (
+          <>
+            <p className="caixa-alerta tecnico-mensagem m-0">
+              <strong>A central te enviou este chamado.</strong> Aceite para ir até o local.
+            </p>
+            {dadosDoChamado}
+            {ocorrencia.descricao && <p className="caixa-cinza tecnico-mensagem m-0">{ocorrencia.descricao}</p>}
 
-          <div className="mt-auto d-flex flex-column gap-2">
-            <button type="button" className="btn btn-principal btn-celular w-100">
+            {recusando ? (
+              <form className="d-flex flex-column gap-2" onSubmit={recusar} noValidate>
+                <label htmlFor="motivo-recusa" className="form-label m-0">Por que você não pode atender?</label>
+                <textarea
+                  id="motivo-recusa"
+                  rows="3"
+                  className={erroRecusa ? 'form-control campo-com-erro' : 'form-control'}
+                  value={motivoRecusa}
+                  onChange={(e) => setMotivoRecusa(e.target.value)}
+                ></textarea>
+                {erroRecusa && <p className="erro-campo m-0" role="alert">{erroRecusa}</p>}
+                <button type="submit" className="btn btn-principal btn-celular w-100">Enviar recusa para a central</button>
+                <button type="button" className="botao-link" onClick={() => setRecusando(false)}>Cancelar</button>
+              </form>
+            ) : (
+              <div className="d-flex flex-column gap-2">
+                <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => acoes.aceitar(ocorrencia.id, tecnicoId)}>
+                  Aceitar chamado
+                </button>
+                <button type="button" className="btn btn-neutro btn-celular w-100" onClick={() => setRecusando(true)}>
+                  Recusar
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* ---------- Recusou: esperando a central decidir ---------- */}
+        {ocorrencia.status === 'recusa' && (
+          <>
+            <p className="caixa-alerta tecnico-mensagem m-0">
+              Recusa enviada. <strong>Aguardando a central decidir.</strong> Esta tela muda sozinha.
+            </p>
+            <p className="caixa-cinza tecnico-mensagem m-0">Seu motivo: {ocorrencia.motivoRecusa}</p>
+          </>
+        )}
+
+        {/* ---------- A caminho: ler o QR ao chegar ---------- */}
+        {ocorrencia.status === 'acaminho' && lendoQr && (
+          <>
+            <LeitorQr aoLer={lerQr} textoBotao="Registrar chegada" />
+            <button type="button" className="botao-link" onClick={() => setLendoQr(false)}>Cancelar</button>
+          </>
+        )}
+
+        {ocorrencia.status === 'acaminho' && !lendoQr && (
+          <>
+            {ocorrencia.mantidoPelaCentral && (
+              <p className="caixa-alerta tecnico-mensagem m-0">
+                <strong>A central manteve você neste chamado.</strong> Veja a conversa abaixo.
+              </p>
+            )}
+            {qrErrado && (
+              <p className="caixa-perigo tecnico-mensagem m-0" role="alert">
+                <strong>Esse QR é do {nomeDoLocal(qrErrado)}.</strong> Seu chamado é no {elevador.nome} do{' '}
+                {predio.nome}. A chegada não foi registrada.
+              </p>
+            )}
+            {dadosDoChamado}
+            {ocorrencia.descricao && <p className="caixa-cinza tecnico-mensagem m-0">{ocorrencia.descricao}</p>}
+
+            <a href={mapa} target="_blank" rel="noreferrer" className="btn btn-secundario btn-grande w-100">
+              Abrir rota no mapa
+            </a>
+
+            <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => setLendoQr(true)}>
               Cheguei · ler QR da cabine
             </button>
             <p className="texto-secundario text-center m-0">
-              A central só recebe sua chegada depois que você lê o QR de dentro do elevador.
+              A chegada só é registrada com o QR de dentro do elevador certo.
             </p>
-          </div>
-        </div>
-      )}
+          </>
+        )}
 
-      {/* ---------- T2: lendo o QR ---------- */}
-      {etapa === 'scan' && (
-        <div className="tela-celular-corpo">
-          {/* Área escura que imita a câmera */}
-          <div className="leitor-qr">
-            <div className="leitor-qr-mira"></div>
-            <span className="leitor-qr-texto">Aponte para a etiqueta da cabine</span>
-          </div>
+        {/* ---------- No local: relatório ---------- */}
+        {(ocorrencia.status === 'nolocal' || ocorrencia.status === 'devolvida') && (
+          <form className="d-flex flex-column gap-3" onSubmit={enviarRelatorio} noValidate>
+            {ocorrencia.status === 'devolvida' ? (
+              <p className="caixa-perigo tecnico-mensagem m-0">
+                <strong>A central devolveu:</strong> "{ocorrencia.motivoDevolucao}"
+              </p>
+            ) : (
+              <p className="caixa-sucesso tecnico-mensagem m-0">Chegada registrada às {horaDe(ocorrencia.chegadaEm)}.</p>
+            )}
 
-          <button type="button" className="btn btn-grande tecnico-btn-amarelo w-100">
-            Simular: QR do Elevador B
-          </button>
-          <button type="button" className="btn btn-simular w-100">
-            Simular: QR de outro elevador
-          </button>
-        </div>
-      )}
-
-      {/* ---------- T2b: QR do elevador errado ---------- */}
-      {etapa === 'qrErrado' && (
-        <div className="tela-celular-corpo">
-          <div className="caixa-perigo tecnico-mensagem">
-            <strong>Este QR é do Elevador A.</strong> Seu chamado é no <strong>Elevador B</strong> do
-            mesmo prédio. A chegada não foi enviada.
-          </div>
-          <button type="button" className="btn btn-principal btn-celular w-100">Ler de novo</button>
-        </div>
-      )}
-
-      {/* ---------- T3: chegada enviada ---------- */}
-      {etapa === 'chegada' && (
-        <div className="tela-celular-corpo">
-          <div className="caixa-alerta tecnico-mensagem">
-            Chegada enviada às <span className="codigo">02:31</span>.{' '}
-            <strong>Aguardando a central confirmar.</strong> Pode começar o atendimento.
-          </div>
-          <button type="button" className="btn btn-simular w-100">Simular: central confirmou</button>
-        </div>
-      )}
-
-      {/* ---------- T4 e T6: relatório (T6 = devolvido pela central) ---------- */}
-      {(etapa === 'relatorio' || etapa === 'devolvida') && (
-        <form className="tela-celular-corpo">
-          {etapa === 'devolvida' ? (
-            <div className="caixa-perigo tecnico-mensagem">
-              <strong>A central devolveu:</strong> "Informe o horário em que os passageiros saíram."
+            <div>
+              <label htmlFor="relato" className="form-label">O que foi feito</label>
+              <textarea
+                id="relato"
+                rows="5"
+                className={erroRelato ? 'form-control campo-com-erro' : 'form-control'}
+                placeholder="Ex.: passageiros liberados, ajustei o nivelamento da cabine"
+                value={relato}
+                onChange={(e) => setRelato(e.target.value)}
+              ></textarea>
+              {erroRelato && <p className="erro-campo" role="alert">{erroRelato}</p>}
             </div>
-          ) : (
-            <div className="caixa-sucesso tecnico-mensagem">
-              Chegada confirmada pela central às <span className="codigo">02:32</span>.
+
+            <div className="form-check d-flex align-items-center gap-2">
+              <input
+                id="liberado"
+                type="checkbox"
+                className="form-check-input"
+                checked={liberado}
+                onChange={(e) => setLiberado(e.target.checked)}
+              />
+              <label htmlFor="liberado" className="form-check-label">Elevador liberado para uso</label>
             </div>
-          )}
 
-          <div>
-            <label htmlFor="relato" className="form-label">O que foi feito</label>
-            <textarea
-              id="relato"
-              rows="5"
-              className="form-control"
-              placeholder="Ex.: passageiros liberados às 02:39, ajustei o nivelamento"
-              defaultValue={relatoExemplo}
-            ></textarea>
-          </div>
+            <button type="submit" className="btn btn-principal btn-celular w-100">Enviar para a central</button>
+          </form>
+        )}
 
-          <div className="form-check d-flex align-items-center gap-2">
-            <input id="liberado" type="checkbox" className="form-check-input" />
-            <label htmlFor="liberado" className="form-check-label">Elevador liberado para uso</label>
-          </div>
+        {/* ---------- Relatório enviado ---------- */}
+        {ocorrencia.status === 'encerramento' && (
+          <>
+            <p className="caixa-alerta tecnico-mensagem m-0">
+              Relatório enviado. <strong>Aguardando a central conferir e encerrar.</strong>
+            </p>
+            <p className="caixa-cinza tecnico-mensagem m-0">{ocorrencia.relato}</p>
+          </>
+        )}
 
-          <button type="button" className="btn btn-principal btn-celular w-100 mt-auto">
-            Enviar para a central
-          </button>
-        </form>
-      )}
-
-      {/* ---------- T5: aguardando a central ---------- */}
-      {etapa === 'aguardando' && (
-        <div className="tela-celular-corpo">
-          <div className="caixa-alerta tecnico-mensagem">
-            Relatório enviado. <strong>Aguardando a central confirmar o encerramento.</strong>
-          </div>
-          <p className="caixa-cinza tecnico-mensagem m-0">{relatoExemplo}</p>
-
-          <div className="mt-auto d-flex flex-column gap-2">
-            <button type="button" className="btn btn-simular w-100">Simular: central confirmou</button>
-            <button type="button" className="btn btn-simular w-100">Simular: central devolveu</button>
-          </div>
-        </div>
-      )}
-
-      {/* ---------- T7: encerrada ---------- */}
-      {etapa === 'encerrada' && (
-        <div className="tela-celular-corpo">
-          <h1 className="titulo-h1-celular">Ocorrência encerrada</h1>
-          <p className="tecnico-mensagem m-0">
-            A central confirmou às <span className="codigo">02:48</span>. Você está livre para o
-            próximo chamado.
-          </p>
-          <button type="button" className="btn btn-secundario btn-grande w-100 mt-auto">
-            Voltar ao início (demonstração)
-          </button>
-        </div>
-      )}
+        <Conversa
+          mensagens={ocorrencia.mensagens}
+          papel="tecnico"
+          nome={usuario.nome}
+          enviar={(papel, nome, texto) => acoes.enviarMensagem(ocorrencia.id, papel, nome, texto)}
+          encerrada={false}
+        />
+      </div>
     </div>
   )
 }

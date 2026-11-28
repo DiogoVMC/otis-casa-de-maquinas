@@ -1,0 +1,111 @@
+/* Tela inicial */
+
+.inicio {
+  min-height: 100vh;
+  background-color: var(--cor-fundo-2);
+}
+
+.inicio-conteudo {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--espaco-24) var(--espaco-16) 40px;
+}
+
+.inicio-topo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  max-width: 640px;
+  margin-bottom: var(--espaco-32);
+}
+
+.inicio-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.inicio-texto {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--cor-primaria-2);
+}
+
+.inicio-subtitulo {
+  margin: 0 0 var(--espaco-12);
+  font-family: var(--fonte-titulo);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Cartões: um embaixo do outro no celular, lado a lado no computador */
+.inicio-cartoes {
+  display: grid;
+  grid-template-columns: 1fr; /* celular: um cartão embaixo do outro */
+  gap: var(--espaco-16);
+  margin-bottom: var(--espaco-32);
+}
+
+.inicio-cartao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  padding: var(--espaco-20);
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+}
+
+/* O botão sempre fica no fim do cartão */
+.inicio-cartao .btn {
+  margin-top: auto;
+}
+
+.inicio-cartao-titulo {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.inicio-cartao-texto {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--cor-primaria-2);
+}
+
+.inicio-roteiro {
+  padding: var(--espaco-20);
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--canto-g);
+}
+
+.inicio-roteiro ol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 var(--espaco-16);
+  padding-left: var(--espaco-20);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Tela maior: os cartões lado a lado */
+@media (min-width: 761px) {
+  .inicio-cartoes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .inicio-titulo {
+    font-size: 32px;
+  }
+
+  .inicio-conteudo {
+    padding: var(--espaco-32) var(--espaco-20) 48px;
+  }
+}

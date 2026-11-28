@@ -1,9 +1,0 @@
-/* Tela A2 - Login do técnico
-   Quase tudo vem da classe universal .tela-celular (index.css).
-   Aqui fica só o que é diferente nesta tela. */
-
-/* O login começa mais para baixo que as outras telas */
-.login-tecnico-form {
-  gap: var(--espaco-16);
-  padding-top: 48px;
-}

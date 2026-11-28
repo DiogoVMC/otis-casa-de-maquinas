@@ -1,6 +1,6 @@
-/* Tela A1 - Login da central */
+/* Tela de login (central e técnico) */
 
-.login-central {
+.login {
   background-color: var(--cor-fundo-2);
 }
 
@@ -8,7 +8,7 @@
 .login-cartao {
   width: 100%;
   max-width: 400px;
-  padding: var(--espaco-32);
+  padding: var(--espaco-20);
   background-color: var(--cor-branco);
   border: 1px solid var(--cor-borda);
   border-radius: var(--canto-g);
@@ -29,9 +29,25 @@
   border-radius: var(--canto-g);
 }
 
-/* No celular o cartão fica com menos espaço interno */
-@media (max-width: 480px) {
+/* Cada usuário de teste é um botão que preenche o login */
+.login-teste-usuario {
+  padding: 2px 0;
+  font-family: var(--fonte-principal);
+  font-size: 13px;
+  text-align: left;
+  color: var(--cor-secundaria);
+  background: transparent;
+  border: 0;
+}
+
+.login-teste-usuario:hover .codigo {
+  color: var(--cor-link);
+  text-decoration: underline;
+}
+
+/* Tela maior: mais espaço dentro do cartão */
+@media (min-width: 481px) {
   .login-cartao {
-    padding: var(--espaco-20);
+    padding: var(--espaco-32);
   }
 }
