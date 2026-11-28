@@ -16,7 +16,7 @@ function Etiquetas({ usuario, tela, irPara, sair }) {
           <div className="flex-grow-1">
             <h1 className="titulo-h1">Etiquetas QR</h1>
             <p className="texto-secundario m-0">
-              Uma etiqueta por elevador. A portaria lê para abrir o chamado e o técnico lê para registrar a chegada.
+              Uma etiqueta para cada cabine.
             </p>
           </div>
           <button type="button" className="btn btn-principal" onClick={() => window.print()}>Imprimir</button>

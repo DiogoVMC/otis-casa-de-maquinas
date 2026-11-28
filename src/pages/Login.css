@@ -1,7 +1,12 @@
 /* Tela de login (central e técnico) */
 
 .login {
-  background-color: var(--cor-fundo-2);
+  background-color: var(--cor-primaria);
+}
+
+.login > p .botao-link {
+  font-weight: 400;
+  color: #a1a1aa;
 }
 
 /* Cartão branco do formulário */
@@ -10,39 +15,12 @@
   max-width: 400px;
   padding: var(--espaco-20);
   background-color: var(--cor-branco);
-  border: 1px solid var(--cor-borda);
+  border-top: 6px solid var(--cor-amarelo);
   border-radius: var(--canto-g);
 }
 
 .login-esqueci {
   font-size: 13px;
-}
-
-/* Caixa dos usuários de teste, embaixo do cartão */
-.login-teste {
-  width: 100%;
-  max-width: 400px;
-  padding: var(--espaco-12) var(--espaco-16);
-  font-size: 13px;
-  color: var(--cor-secundaria);
-  border: 1px dashed var(--cor-borda-forte);
-  border-radius: var(--canto-g);
-}
-
-/* Cada usuário de teste é um botão que preenche o login */
-.login-teste-usuario {
-  padding: 2px 0;
-  font-family: var(--fonte-principal);
-  font-size: 13px;
-  text-align: left;
-  color: var(--cor-secundaria);
-  background: transparent;
-  border: 0;
-}
-
-.login-teste-usuario:hover .codigo {
-  color: var(--cor-link);
-  text-decoration: underline;
 }
 
 /* Tela maior: mais espaço dentro do cartão */

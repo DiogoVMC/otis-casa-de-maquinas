@@ -94,7 +94,7 @@ function doisDigitos(numero) {
 
 // Tempo passado no formato 01:26 (horas:minutos)
 export function tempoDesde(inicio, fim) {
-  const minutos = Math.floor(((fim || Date.now()) - inicio) / 60000)
+  const minutos = Math.max(0, Math.floor(((fim || Date.now()) - inicio) / 60000))
   return doisDigitos(Math.floor(minutos / 60)) + ':' + doisDigitos(minutos % 60)
 }
 

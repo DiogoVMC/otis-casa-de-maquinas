@@ -30,7 +30,7 @@ function Conversa({ mensagens, papel, nome, enviar, encerrada }) {
       <h2 className="ocorrencia-subtitulo">Conversa do chamado</h2>
 
       {mensagens.length === 0 && (
-        <p className="texto-secundario m-0">Nenhuma mensagem ainda. Central, técnico e portaria veem tudo o que for escrito aqui.</p>
+        <p className="texto-secundario m-0">Nenhuma mensagem.</p>
       )}
 
       <ul className="conversa-lista list-unstyled m-0">

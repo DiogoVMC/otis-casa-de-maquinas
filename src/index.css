@@ -6,10 +6,8 @@
 
 :root {
   /* ---------- Fontes ----------
-     Fonte do próprio aparelho: Roboto/Samsung no Android,
-     San Francisco no iPhone e Segoe UI no Windows.
-     Fica com cara de aplicativo do celular e não precisa baixar nada. */
-  --fonte-principal: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+     Archivo: fonte com cara de placa industrial. Nos títulos ela fica mais larga. */
+  --fonte-principal: 'Archivo', system-ui, sans-serif;
   --fonte-titulo: var(--fonte-principal);
   --fonte-codigo: var(--fonte-principal);
 
@@ -57,9 +55,9 @@
   --espaco-32: 32px;
 
   /* ---------- Cantos e sombra ---------- */
-  --canto-p: 2px;                   /* pequeno: etiquetas */
-  --canto-m: 3px;                   /* médio: botões e campos */
-  --canto-g: 4px;                   /* grande: janela e celular */
+  --canto-p: 6px;                   /* pequeno: etiquetas */
+  --canto-m: 10px;                  /* médio: botões e campos */
+  --canto-g: 14px;                  /* grande: cartões e caixas */
   --sombra-janela: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
@@ -216,6 +214,18 @@ a:hover {
   --bs-btn-hover-border-color: var(--cor-borda-forte);
   min-height: 40px;
   padding: 0 14px;
+}
+
+/* Amarelo: a ação mais importante da tela inicial */
+.btn-amarelo {
+  --bs-btn-color: var(--cor-primaria);
+  --bs-btn-bg: var(--cor-amarelo);
+  --bs-btn-border-color: var(--cor-amarelo);
+  --bs-btn-hover-color: var(--cor-primaria);
+  --bs-btn-hover-bg: #e0b400;
+  --bs-btn-hover-border-color: #e0b400;
+  --bs-btn-active-bg: #e0b400;
+  font-weight: 700;
 }
 
 /* Concluir: verde, 44 px */
@@ -445,4 +455,24 @@ textarea.form-control {
 
 .botao-link:hover {
   color: var(--cor-link-hover);
+}
+
+/* Títulos mais largos e pesados, como placa de elevador */
+h1,
+h2,
+.logo,
+.titulo-h1,
+.titulo-h1-celular,
+.titulo-h2,
+.ocorrencia-h1,
+.acao-titulo,
+.inicio-titulo,
+.inicio-cartao-titulo,
+.numero-valor {
+  font-stretch: 115%;
+  letter-spacing: -0.01em;
+}
+
+.logo {
+  font-weight: 800;
 }

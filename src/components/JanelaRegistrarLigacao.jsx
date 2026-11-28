@@ -172,7 +172,7 @@ function JanelaRegistrarLigacao({ criarOcorrencia, ocorrencias, fechar }) {
                 <span>{textoMotivo(prioridade)}, prazo {textoPrazo(prioridade)}</span>
               </>
             ) : (
-              <span className="texto-secundario">A prioridade aparece quando você escolher o tipo.</span>
+              <span className="texto-secundario">Prioridade: escolha o tipo.</span>
             )}
           </div>
 

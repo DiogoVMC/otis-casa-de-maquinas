@@ -166,7 +166,7 @@ function Despacho({ usuario, tela, irPara, sair, dados, acoes }) {
 
           {ocorrencias.length === 0 && (
             <p className="fila-vazia">
-              Nenhum chamado ainda. Eles chegam pelo QR do elevador ou pelo botão <strong>Registrar ligação</strong>.
+              Nenhum chamado aberto.
             </p>
           )}
           {ocorrencias.length > 0 && filtradas.length === 0 && <p className="fila-vazia">Nenhum chamado com esse filtro.</p>}
@@ -184,7 +184,7 @@ function Despacho({ usuario, tela, irPara, sair, dados, acoes }) {
           />
         ) : (
           <section className="ocorrencia ocorrencia-vazia">
-            <p className="texto-secundario m-0">Quando chegar um chamado, ele aparece aqui.</p>
+            <p className="texto-secundario m-0">Nenhum chamado selecionado.</p>
           </section>
         )}
 
@@ -281,7 +281,6 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
         {oc.status === 'aberta' && (
           <>
             <h2 className="acao-titulo">Quem vai atender?</h2>
-            <p className="acao-texto m-0">Escolha um técnico disponível. Ele recebe o chamado no celular e precisa aceitar.</p>
             <ul className="escolha-tecnico list-unstyled m-0">
               {tecnicos.map((t) => {
                 const situacaoTecnico = situacaoDoTecnico(t, dados)
@@ -302,8 +301,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
             </ul>
             {livres.length === 0 && (
               <p className="caixa-alerta m-0">
-                Nenhum técnico disponível agora. O técnico fica disponível quando entra no app e toca em{' '}
-                <strong>Ficar disponível</strong>.
+                Nenhum técnico disponível no momento.
               </p>
             )}
           </>
@@ -312,7 +310,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
         {oc.status === 'enviado' && (
           <>
             <h2 className="acao-titulo">Aguardando {tecnico.nome} aceitar</h2>
-            <p className="acao-texto m-0">Ele já recebeu o chamado no celular. Quando aceitar, o status muda para "A caminho".</p>
+            <p className="acao-texto m-0">Enviado às {horaDe(oc.eventos[oc.eventos.length - 1].hora)}.</p>
           </>
         )}
 
@@ -320,7 +318,6 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <>
             <h2 className="acao-titulo">{tecnico.nome} recusou o chamado</h2>
             <p className="acao-relato">{oc.motivoRecusa}</p>
-            <p className="acao-texto m-0">O motivo é aceitável?</p>
             <div className="d-flex flex-wrap gap-2">
               <button type="button" className="btn btn-principal" onClick={() => acoes.aprovarRecusa(oc.id, oc.tecnicoId)}>
                 Aceitar recusa e escolher outro
@@ -336,7 +333,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <>
             <h2 className="acao-titulo">{tecnico.nome} está a caminho</h2>
             <p className="acao-texto m-0">
-              Aceitou às {horaDe(oc.aceitaEm)}. A chegada é registrada sozinha quando ele ler o QR dentro da cabine.
+              Aceitou às {horaDe(oc.aceitaEm)}.
             </p>
           </>
         )}
@@ -345,7 +342,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <>
             <h2 className="acao-titulo">{tecnico.nome} está no local</h2>
             <p className="acao-texto m-0">
-              Chegou às {horaDe(oc.chegadaEm)} (leu o QR do {elevador.nome}). Aguarde o relatório.
+              Chegou às {horaDe(oc.chegadaEm)}. Aguardando o relatório.
               {oc.status === 'devolvida' && ' Você pediu: "' + oc.motivoDevolucao + '".'}
             </p>
           </>
@@ -450,7 +447,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <dt>Prioridade</dt>
           <dd>
             P{prioridade}, {textoMotivo(prioridade)}
-            {predio.tipo === 'hospital' && ' (hospital sobe um nível)'}
+            {predio.tipo === 'hospital' && ' (hospital)'}
           </dd>
           <dt>Prazo</dt>
           <dd>{textoPrazo(prioridade)}</dd>

@@ -28,7 +28,7 @@ function Cabecalho({ usuario, tela, irPara, sair }) {
         <span className="logo">Casa de Máquinas</span>
 
         <div className="cabecalho-usuario ms-auto d-flex align-items-center">
-          <span className="codigo">{horaDe(agora)}</span>
+          <span className="codigo cabecalho-hora">{horaDe(agora)}</span>
           <span>{nome}</span>
           <button type="button" className="botao-link" onClick={sair}>Sair</button>
         </div>

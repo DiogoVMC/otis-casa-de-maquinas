@@ -8,40 +8,29 @@ function Inicio({ irParaLogin, irParaPortaria, restaurar }) {
       <main className="inicio-conteudo">
         <header className="inicio-topo">
           <span className="logo">Casa de Máquinas</span>
-          <h1 className="inicio-titulo">Quando um elevador para, quem precisa de ajuda é atendido primeiro.</h1>
-          <p className="inicio-texto">
-            Quem está no prédio abre o chamado lendo o QR da cabine. A central vê a fila em ordem de urgência e
-            envia um técnico. O técnico confirma que chegou lendo o mesmo QR, e a central só encerra depois de
-            conferir o relatório.
-          </p>
+          <h1 className="inicio-titulo">Atendimento de elevadores</h1>
         </header>
 
         <div className="inicio-cartoes">
-          <section className="inicio-cartao">
-            <h2 className="inicio-cartao-titulo">Abrir chamado</h2>
-            <p className="inicio-cartao-texto">
-              Para a portaria ou quem estiver no prédio. Não precisa de login: é só ler o QR do elevador e
-              acompanhar o atendimento.
-            </p>
-            <button type="button" className="btn btn-principal w-100 mt-auto" onClick={irParaPortaria}>
-              Ler QR do elevador
+          <section className="inicio-cartao inicio-cartao-destaque">
+            <h2 className="inicio-cartao-titulo">Elevador com problema?</h2>
+            <p className="inicio-cartao-texto">Leia o QR da cabine e acompanhe o atendimento.</p>
+            <button type="button" className="btn btn-amarelo btn-celular w-100" onClick={irParaPortaria}>
+              Abrir chamado
             </button>
           </section>
 
           <section className="inicio-cartao">
-            <h2 className="inicio-cartao-titulo">Entrar</h2>
-            <p className="inicio-cartao-texto">
-              Para a central e os técnicos. O sistema abre a tela certa para cada um.
-            </p>
-            <button type="button" className="btn btn-principal w-100 mt-auto" onClick={irParaLogin}>
+            <h2 className="inicio-cartao-titulo">Equipe</h2>
+            <p className="inicio-cartao-texto">Central e técnicos.</p>
+            <button type="button" className="btn btn-principal btn-celular w-100" onClick={irParaLogin}>
               Entrar
             </button>
           </section>
         </div>
 
-        <p className="texto-secundario m-0">
-          Os dados ficam salvos neste navegador.{' '}
-          <button type="button" className="botao-link" onClick={restaurar}>Apagar tudo e começar do zero</button>
+        <p className="inicio-rodape m-0">
+          <button type="button" className="botao-link" onClick={restaurar}>Limpar dados deste navegador</button>
         </p>
       </main>
     </div>

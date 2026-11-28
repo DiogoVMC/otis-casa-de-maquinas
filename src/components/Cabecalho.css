@@ -1,15 +1,30 @@
 /* Cabeçalho da central */
 
+/* Cabeçalho escuro, como o painel de um elevador */
 .cabecalho {
   gap: var(--espaco-8) var(--espaco-16);
-  padding: 8px var(--espaco-16) 0;
-  border-bottom: 1px solid var(--cor-borda);
+  padding: 10px var(--espaco-16) 0;
+  color: var(--cor-branco);
+  background-color: var(--cor-primaria);
+}
+
+.cabecalho .botao-link {
+  color: var(--cor-amarelo);
 }
 
 .cabecalho-usuario {
   gap: 10px;
   font-size: 12px;
-  color: var(--cor-secundaria);
+  color: #d4d4d8;
+}
+
+.cabecalho-usuario .codigo {
+  color: #d4d4d8;
+}
+
+/* No celular a hora não cabe ao lado do nome */
+.cabecalho-hora {
+  display: none;
 }
 
 /* No celular as abas ficam numa linha embaixo do logo */
@@ -24,7 +39,7 @@
   min-height: 44px;
   padding: 0 12px;
   font-size: 15px;
-  color: var(--cor-secundaria);
+  color: #a1a1aa;
   white-space: nowrap;
   background: none;
   border: 0;
@@ -33,7 +48,7 @@
 
 .cabecalho-aba.ativa {
   font-weight: 600;
-  color: var(--cor-primaria);
+  color: var(--cor-branco);
   border-bottom-color: var(--cor-amarelo);
 }
 
@@ -51,6 +66,10 @@
 
   .cabecalho-aba {
     min-height: 56px;
+  }
+
+  .cabecalho-hora {
+    display: inline;
   }
 
   .cabecalho-usuario {

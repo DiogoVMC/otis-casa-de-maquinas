@@ -61,7 +61,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
             {disponivel ? (
               <>
                 <strong>Você está disponível.</strong>
-                <span className="tecnico-mensagem">Quando a central enviar um chamado, ele aparece aqui.</span>
+                <span className="tecnico-mensagem">Aguardando chamados.</span>
                 <button type="button" className="btn btn-neutro btn-celular w-100" onClick={() => acoes.mudarDisponibilidade(tecnicoId, false)}>
                   Pausar
                 </button>
@@ -69,7 +69,6 @@ function Tecnico({ usuario, dados, acoes, sair }) {
             ) : (
               <>
                 <strong>Você está indisponível.</strong>
-                <span className="tecnico-mensagem">A central só consegue te enviar chamados depois que você ficar disponível.</span>
                 <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => acoes.mudarDisponibilidade(tecnicoId, true)}>
                   Ficar disponível
                 </button>
@@ -166,7 +165,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
         {ocorrencia.status === 'enviado' && (
           <>
             <p className="caixa-alerta tecnico-mensagem m-0">
-              <strong>A central te enviou este chamado.</strong> Aceite para ir até o local.
+              <strong>Novo chamado para você.</strong>
             </p>
             {dadosDoChamado}
             {ocorrencia.descricao && <p className="caixa-cinza tecnico-mensagem m-0">{ocorrencia.descricao}</p>}
@@ -202,7 +201,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
         {ocorrencia.status === 'recusa' && (
           <>
             <p className="caixa-alerta tecnico-mensagem m-0">
-              Recusa enviada. <strong>Aguardando a central decidir.</strong> Esta tela muda sozinha.
+              Recusa enviada. <strong>Aguardando a central.</strong>
             </p>
             <p className="caixa-cinza tecnico-mensagem m-0">Seu motivo: {ocorrencia.motivoRecusa}</p>
           </>
@@ -220,7 +219,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
           <>
             {ocorrencia.mantidoPelaCentral && (
               <p className="caixa-alerta tecnico-mensagem m-0">
-                <strong>A central manteve você neste chamado.</strong> Veja a conversa abaixo.
+                <strong>A central manteve você neste chamado.</strong>
               </p>
             )}
             {qrErrado && (
@@ -239,9 +238,6 @@ function Tecnico({ usuario, dados, acoes, sair }) {
             <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => setLendoQr(true)}>
               Cheguei: ler o QR da cabine
             </button>
-            <p className="texto-secundario text-center m-0">
-              A chegada só é registrada com o QR de dentro do elevador certo.
-            </p>
           </>
         )}
 

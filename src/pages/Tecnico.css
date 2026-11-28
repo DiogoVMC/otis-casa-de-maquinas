@@ -2,10 +2,14 @@
 
 /* Barra fina com o nome do técnico e "Sair" */
 .tecnico-barra {
-  padding: 10px var(--espaco-20);
+  padding: 12px var(--espaco-20);
   font-size: 13px;
-  color: var(--cor-secundaria);
-  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-branco);
+  background-color: var(--cor-primaria);
+}
+
+.tecnico-barra .botao-link {
+  color: var(--cor-amarelo);
 }
 
 /* Resumo do chamado no topo */

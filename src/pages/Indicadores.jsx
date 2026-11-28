@@ -119,11 +119,10 @@ function Indicadores({ usuario, tela, irPara, sair, dados }) {
 
       <main className="indicadores-conteudo">
         <h1 className="titulo-h1">Indicadores</h1>
-        <p className="texto-secundario">Calculados com todos os chamados registrados no sistema.</p>
 
         {ocorrencias.length === 0 ? (
           <p className="caixa-cinza">
-            Ainda não há chamados. Os indicadores aparecem assim que o primeiro chamado for aberto.
+            Ainda não há chamados registrados.
           </p>
         ) : (
           <>
