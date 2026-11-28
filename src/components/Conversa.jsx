@@ -20,9 +20,9 @@ function Conversa({ mensagens, papel, nome, enviar, encerrada }) {
   }
 
   const nomeDoPapel = {
-    central: 'Central',
-    tecnico: 'Técnico',
-    portaria: 'Portaria',
+    central: 'central',
+    tecnico: 'técnico',
+    portaria: 'portaria',
   }
 
   return (
@@ -37,7 +37,7 @@ function Conversa({ mensagens, papel, nome, enviar, encerrada }) {
         {mensagens.map((msg, posicao) => (
           <li key={posicao} className={msg.papel === papel ? 'conversa-msg minha' : 'conversa-msg'}>
             <span className="conversa-autor">
-              {msg.papel === 'portaria' ? 'Portaria' : msg.nome + ' · ' + nomeDoPapel[msg.papel]} ·{' '}
+              {msg.papel === 'portaria' ? 'Portaria' : msg.nome + ' (' + nomeDoPapel[msg.papel] + ')'} às{' '}
               <span className="codigo">{horaDe(msg.hora)}</span>
             </span>
             <span>{msg.texto}</span>

@@ -36,7 +36,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
 
   const barra = (
     <div className="tecnico-barra d-flex justify-content-between align-items-center">
-      <span>{usuario.nome} · técnico</span>
+      <span>{usuario.nome} (técnico)</span>
       <button type="button" className="botao-link" onClick={sair}>Sair</button>
     </div>
   )
@@ -237,7 +237,7 @@ function Tecnico({ usuario, dados, acoes, sair }) {
             </a>
 
             <button type="button" className="btn btn-principal btn-celular w-100" onClick={() => setLendoQr(true)}>
-              Cheguei · ler QR da cabine
+              Cheguei: ler o QR da cabine
             </button>
             <p className="texto-secundario text-center m-0">
               A chegada só é registrada com o QR de dentro do elevador certo.

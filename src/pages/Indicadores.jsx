@@ -141,7 +141,7 @@ function Indicadores({ usuario, tela, irPara, sair, dados }) {
                 <span className="numero-texto">resolvidos</span>
               </div>
               <div className="numero-cartao">
-                <span className="numero-valor">{porcentagemNoPrazo === null ? '—' : porcentagemNoPrazo + '%'}</span>
+                <span className="numero-valor">{porcentagemNoPrazo === null ? 'sem dados' : porcentagemNoPrazo + '%'}</span>
                 <span className="numero-texto">técnicos que chegaram no prazo</span>
               </div>
               <div className="numero-cartao">
@@ -219,7 +219,7 @@ function Indicadores({ usuario, tela, irPara, sair, dados }) {
                       <tr key={t.nome}>
                         <td>{t.nome}</td>
                         <td>{t.resolvidos}</td>
-                        <td>{t.mediaChegada === null ? '—' : textoMinutos(t.mediaChegada)}</td>
+                        <td>{t.mediaChegada === null ? 'sem dados' : textoMinutos(t.mediaChegada)}</td>
                       </tr>
                     ))}
                   </tbody>

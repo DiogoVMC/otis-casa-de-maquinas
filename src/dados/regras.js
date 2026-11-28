@@ -85,7 +85,7 @@ export function textoMotivo(prioridade) {
 export function nomeDoLocal(codigoElevador) {
   const elevador = acharElevador(codigoElevador)
   const predio = acharPredio(elevador.predioId)
-  return predio.nome + ' · ' + elevador.nome
+  return predio.nome + ', ' + elevador.nome
 }
 
 function doisDigitos(numero) {
@@ -134,7 +134,7 @@ export function situacaoDoTecnico(tecnico, dados) {
   const oc = ocorrenciaDoTecnico(tecnico.id, dados.ocorrencias)
   if (oc) {
     const predio = acharPredio(acharElevador(oc.elevador).predioId)
-    return { texto: status[oc.status].texto + ' · ' + predio.nome, classe: '', livre: false }
+    return { texto: status[oc.status].texto + ' (' + predio.nome + ')', classe: '', livre: false }
   }
   if (!dados.tecnicosDisponiveis.includes(tecnico.id)) {
     return { texto: 'Indisponível', classe: 'folga', livre: false }

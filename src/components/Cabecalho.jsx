@@ -11,7 +11,7 @@ function Cabecalho({ usuario, tela, irPara, sair }) {
   }, [])
 
   const ehAdmin = usuario.perfil === 'admin'
-  const nome = ehAdmin ? usuario.nome + ' · Admin' : 'Operador'
+  const nome = ehAdmin ? usuario.nome + ' (admin)' : 'Operador'
 
   // Indicadores é a tela da gestão, só o admin vê
   const abas = [{ id: 'despacho', texto: 'Chamados' }]
@@ -28,9 +28,8 @@ function Cabecalho({ usuario, tela, irPara, sair }) {
         <span className="logo">Casa de Máquinas</span>
 
         <div className="cabecalho-usuario ms-auto d-flex align-items-center">
-          <span>
-            <span className="codigo">{horaDe(agora)}</span> · {nome}
-          </span>
+          <span className="codigo">{horaDe(agora)}</span>
+          <span>{nome}</span>
           <button type="button" className="botao-link" onClick={sair}>Sair</button>
         </div>
 

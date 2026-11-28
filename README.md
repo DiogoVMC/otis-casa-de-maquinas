@@ -53,17 +53,17 @@ Outros testes:
 
 | Regra | Onde |
 |---|---|
-| Prioridade automática pelo tipo (preso = P1 … pedido = P4) | `src/dados/regras.js` · `calcularPrioridade` |
+| Prioridade automática pelo tipo (preso é P1, pedido do cliente é P4) | `src/dados/regras.js`, função `calcularPrioridade` |
 | Hospital sobe um nível de prioridade | `calcularPrioridade` |
 | Fila ordenada por prioridade e tempo de espera | `ordenarFila` |
 | Só técnico disponível e sem chamado pode ser enviado | `situacaoDoTecnico` |
-| Técnico precisa aceitar; se recusar, a central decide | `App.jsx` · `acoes` |
-| Troca de técnico com motivo depois do aceite | `Despacho.jsx` · `trocar` |
-| Chegada só com o QR do elevador certo | `Tecnico.jsx` · `lerQr` |
-| O técnico não encerra sozinho: a central confere o relatório | `App.jsx` · `acoes` |
+| Técnico precisa aceitar; se recusar, a central decide | `App.jsx`, função `acoes` |
+| Troca de técnico com motivo depois do aceite | `Despacho.jsx`, função `trocar` |
+| Chegada só com o QR do elevador certo | `Tecnico.jsx`, função `lerQr` |
+| O técnico não encerra sozinho: a central confere o relatório | `App.jsx`, função `acoes` |
 | Não abre dois chamados para o mesmo elevador | `chamadoAbertoDoElevador` |
 | Alerta de reincidência (3 ou mais chamados em 30 dias) | `contarOcorrenciasDoElevador` |
-| Tudo o que acontece fica no histórico do chamado | `App.jsx` · `atualizarOcorrencia` |
+| Tudo o que acontece fica no histórico do chamado | `App.jsx`, função `atualizarOcorrencia` |
 | Indicadores calculados com os chamados reais | `Indicadores.jsx` |
 
 ## Usuários de teste

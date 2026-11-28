@@ -144,7 +144,7 @@ function JanelaRegistrarLigacao({ criarOcorrencia, ocorrencias, fechar }) {
               id="quem-ligou"
               type="text"
               className={erros.quemLigou ? 'form-control campo-com-erro' : 'form-control'}
-              placeholder="Ex.: Portaria · nome de quem ligou"
+              placeholder="Ex.: porteiro do Ed. Horizonte"
               value={quemLigou}
               onChange={(e) => setQuemLigou(e.target.value)}
             />
@@ -169,7 +169,7 @@ function JanelaRegistrarLigacao({ criarOcorrencia, ocorrencias, fechar }) {
             {prioridade > 0 ? (
               <>
                 <span className={'etiqueta-prioridade etiqueta-p' + prioridade}>P{prioridade}</span>
-                <span>{textoMotivo(prioridade)} · prazo {textoPrazo(prioridade)}</span>
+                <span>{textoMotivo(prioridade)}, prazo {textoPrazo(prioridade)}</span>
               </>
             ) : (
               <span className="texto-secundario">A prioridade aparece quando você escolher o tipo.</span>

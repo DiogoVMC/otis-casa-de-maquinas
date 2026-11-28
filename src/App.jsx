@@ -69,7 +69,7 @@ function App() {
       aceitaEm: null,
       chegadaEm: null,
       fechadaEm: null,
-      eventos: [{ hora: agora, texto: 'Aberta · ' + novos.origem }],
+      eventos: [{ hora: agora, texto: 'Chamado aberto. Origem: ' + novos.origem }],
       mensagens: [],
     }
     setDados((atual) => ({
@@ -98,8 +98,8 @@ function App() {
       atualizarOcorrencia(
         id,
         { status: 'enviado', tecnicoId: tecnicoNovo, aceitaEm: null, mantidoPelaCentral: false },
-        'Técnico trocado: ' + nomeDoTecnico(tecnicoAntigo) + ' → ' + nomeDoTecnico(tecnicoNovo) +
-          (motivo ? ' · motivo: ' + motivo : ''),
+        'Técnico trocado de ' + nomeDoTecnico(tecnicoAntigo) + ' para ' + nomeDoTecnico(tecnicoNovo) +
+          (motivo ? '. Motivo: ' + motivo : ''),
       ),
 
     aceitar: (id, tecnicoId) =>
@@ -141,7 +141,7 @@ function App() {
       atualizarOcorrencia(
         id,
         { status: 'encerramento', relato: relato, motivoDevolucao: '' },
-        'Técnico enviou o relatório' + (liberado ? ' · elevador liberado' : ' · elevador ainda parado'),
+        'Técnico enviou o relatório. ' + (liberado ? 'Elevador liberado' : 'Elevador ainda parado'),
       ),
 
     confirmarEncerramento: (id) =>

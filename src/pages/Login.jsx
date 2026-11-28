@@ -35,10 +35,10 @@ function Login({ entrar, voltar }) {
   }
 
   const usuariosDeTeste = [
-    { login: 'admin@casademaquinas.com', texto: 'Admin · central e indicadores' },
-    { login: 'operador@casademaquinas.com', texto: 'Operador · central' },
-    { login: '(11) 98000-1111', texto: 'Técnico · Carlos Mendes' },
-    { login: '(11) 98000-2222', texto: 'Técnico · Rafael Souza' },
+    { login: 'admin@casademaquinas.com', texto: 'admin, central e indicadores' },
+    { login: 'operador@casademaquinas.com', texto: 'operador, só a central' },
+    { login: '(11) 98000-1111', texto: 'técnico Carlos Mendes' },
+    { login: '(11) 98000-2222', texto: 'técnico Rafael Souza' },
   ]
 
   return (
@@ -89,7 +89,7 @@ function Login({ entrar, voltar }) {
             {usuariosDeTeste.map((u) => (
               <li key={u.login}>
                 <button type="button" className="login-teste-usuario" onClick={() => usarTeste(u.login)}>
-                  <span className="codigo">{u.login}</span> · {u.texto}
+                  <span className="codigo">{u.login}</span> ({u.texto})
                 </button>
               </li>
             ))}

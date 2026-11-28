@@ -20,11 +20,11 @@ export const tecnicos = [
 ]
 
 export const predios = [
-  { id: 'hor', nome: 'Ed. Horizonte', tipo: 'residencial', endereco: 'Rua das Acácias, 210 — Jardim Paulista' },
-  { id: 'hvv', nome: 'Hosp. Vale Verde', tipo: 'hospital', endereco: 'Av. Brasil, 1500 — Centro' },
-  { id: 'jac', nome: 'Torre Jacarandá', tipo: 'comercial', endereco: 'Rua Ipiranga, 88 — Vila Nova' },
-  { id: 'bv', nome: 'Cond. Bela Vista', tipo: 'residencial', endereco: 'Rua das Flores, 45 — Bela Vista' },
-  { id: 'ipe', nome: 'Shopping Ipê', tipo: 'comercial', endereco: 'Av. das Nações, 900 — Jardim América' },
+  { id: 'hor', nome: 'Ed. Horizonte', tipo: 'residencial', endereco: 'Rua das Acácias, 210, Jardim Paulista' },
+  { id: 'hvv', nome: 'Hosp. Vale Verde', tipo: 'hospital', endereco: 'Av. Brasil, 1500, Centro' },
+  { id: 'jac', nome: 'Torre Jacarandá', tipo: 'comercial', endereco: 'Rua Ipiranga, 88, Vila Nova' },
+  { id: 'bv', nome: 'Cond. Bela Vista', tipo: 'residencial', endereco: 'Rua das Flores, 45, Bela Vista' },
+  { id: 'ipe', nome: 'Shopping Ipê', tipo: 'comercial', endereco: 'Av. das Nações, 900, Jardim América' },
 ]
 
 export const elevadores = [

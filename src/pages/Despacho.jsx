@@ -43,7 +43,7 @@ function resumoDaLinha(oc) {
     encerramento: 'relatório para conferir',
     resolvida: 'resolvido',
   }
-  return tipo + ' · ' + textos[oc.status]
+  return tipo + ', ' + textos[oc.status]
 }
 
 function Despacho({ usuario, tela, irPara, sair, dados, acoes }) {
@@ -94,8 +94,8 @@ function Despacho({ usuario, tela, irPara, sair, dados, acoes }) {
       <div className="despacho-resumo d-flex flex-wrap align-items-center">
         <p className="despacho-resumo-texto m-0">
           <strong>{abertas.length}</strong> {abertas.length === 1 ? 'chamado aberto' : 'chamados abertos'}
-          {semTecnico > 0 && <> · <strong className="numero-p1">{semTecnico}</strong> esperando técnico</>}
-          {paraVoce > 0 && <> · <strong className="numero-alerta">{paraVoce}</strong> para você decidir</>}
+          {semTecnico > 0 && <>, <strong className="numero-p1">{semTecnico}</strong> esperando técnico</>}
+          {paraVoce > 0 && <>, <strong className="numero-alerta">{paraVoce}</strong> para você decidir</>}
         </p>
         <button type="button" className="btn btn-principal despacho-btn-ligacao" onClick={() => setMostrarJanela(true)}>
           + Registrar ligação
@@ -155,7 +155,7 @@ function Despacho({ usuario, tela, irPara, sair, dados, acoes }) {
                       <span className={atrasado ? 'fila-item-tempo atrasado' : 'fila-item-tempo'}>
                         {tempoDesde(oc.abertaEm, oc.fechadaEm || agora)}
                       </span>
-                      <span className="fila-item-detalhe">{oc.id} · {resumoDaLinha(oc)}</span>
+                      <span className="fila-item-detalhe">{oc.id}: {resumoDaLinha(oc)}</span>
                       <span className="fila-item-seta" aria-hidden="true">›</span>
                     </button>
                   )
@@ -268,7 +268,11 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <span className={'etiqueta-status ' + situacao.classe}>{situacao.texto}</span>
         </div>
         <h1 className="ocorrencia-h1">{tipo.texto}</h1>
-        <p className="ocorrencia-local m-0">{nomeDoLocal(oc.elevador)} · {predio.endereco}</p>
+        <p className="ocorrencia-local m-0">
+          {nomeDoLocal(oc.elevador)}
+          <br />
+          {predio.endereco}
+        </p>
       </div>
 
       <Andamento statusAtual={oc.status} />
@@ -445,7 +449,7 @@ function DetalheDoChamado({ oc, dados, usuario, acoes, voltar, continuarNesteCha
           <dd>{oc.andar ? (oc.andar === 'T' ? 'Térreo' : oc.andar + 'º') : 'não informado'}</dd>
           <dt>Prioridade</dt>
           <dd>
-            P{prioridade} · {textoMotivo(prioridade)}
+            P{prioridade}, {textoMotivo(prioridade)}
             {predio.tipo === 'hospital' && ' (hospital sobe um nível)'}
           </dd>
           <dt>Prazo</dt>

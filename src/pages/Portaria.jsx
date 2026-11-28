@@ -54,7 +54,7 @@ function Portaria({ elevadorDoLink, dados, acoes, voltar }) {
       tipo: tipo,
       andar: andar,
       quemAbriu: 'Portaria',
-      origem: 'QR do elevador (sem login)',
+      origem: 'QR do elevador',
       descricao: andar ? 'Cabine parada no andar ' + (andar === 'T' ? 'térreo' : andar) + '.' : '',
     })
     setChamadoId(id)
@@ -99,8 +99,8 @@ function Portaria({ elevadorDoLink, dados, acoes, voltar }) {
 
       <div className="portaria-elevador">
         <p className="texto-secundario m-0">Elevador</p>
-        <p className="titulo-h1-celular">{elevador.nome} · {predio.nome}</p>
-        <p className="codigo portaria-endereco m-0">{elevador.codigo} · {predio.endereco}</p>
+        <p className="titulo-h1-celular">{elevador.nome} do {predio.nome}</p>
+        <p className="portaria-endereco m-0">{predio.endereco} (código {elevador.codigo})</p>
       </div>
 
       {etapa === 'tipo' && (
@@ -184,7 +184,7 @@ function Acompanhamento({ ocorrencia, avisoDuplicado, acoes, voltar }) {
       <div>
         <h1 className="titulo-h1-celular">{situacao[ocorrencia.status]}</h1>
         <p className="codigo portaria-protocolo m-0">
-          Protocolo {ocorrencia.id} · aberto às {horaDe(ocorrencia.abertaEm)}
+          Protocolo {ocorrencia.id}, aberto às {horaDe(ocorrencia.abertaEm)}
         </p>
       </div>
 
@@ -204,7 +204,7 @@ function Acompanhamento({ ocorrencia, avisoDuplicado, acoes, voltar }) {
       )}
 
       <a href={'tel:' + empresa.telefoneSuporte.split(' ').join('')} className="btn btn-secundario btn-grande w-100">
-        Ligar para o suporte · {empresa.telefoneSuporte}
+        Ligar para o suporte: {empresa.telefoneSuporte}
       </a>
 
       <div>

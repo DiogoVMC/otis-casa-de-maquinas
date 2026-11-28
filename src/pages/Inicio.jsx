@@ -39,27 +39,10 @@ function Inicio({ irParaLogin, irParaPortaria, restaurar }) {
           </section>
         </div>
 
-        <section className="inicio-roteiro">
-          <h2 className="inicio-subtitulo">Como testar o caminho completo</h2>
-          <ol>
-            <li>Entre como técnico <strong>Carlos</strong> e toque em <strong>Ficar disponível</strong>. Saia.</li>
-            <li>
-              Em <strong>Abrir chamado</strong>, leia o QR de um elevador (as etiquetas ficam na central, em{' '}
-              <strong>Etiquetas QR</strong>) ou digite o código, por exemplo <span className="codigo">EL-0418</span>.
-            </li>
-            <li>Entre na <strong>central</strong> como admin e envie o Carlos para o chamado.</li>
-            <li>Entre como <strong>Carlos</strong>: aceite, leia o QR do mesmo elevador ao chegar e mande o relatório.</li>
-            <li>Na <strong>central</strong>, confira o relatório e encerre. Os números aparecem em <strong>Indicadores</strong>.</li>
-          </ol>
-          <p className="texto-secundario">
-            Dica: abra duas abas do mesmo navegador (uma na central e outra no técnico). Uma aba vê na hora o que a
-            outra fez.
-          </p>
-          <p className="texto-secundario m-0">
-            Os dados ficam salvos neste navegador.{' '}
-            <button type="button" className="botao-link" onClick={restaurar}>Apagar tudo e começar do zero</button>
-          </p>
-        </section>
+        <p className="texto-secundario m-0">
+          Os dados ficam salvos neste navegador.{' '}
+          <button type="button" className="botao-link" onClick={restaurar}>Apagar tudo e começar do zero</button>
+        </p>
       </main>
     </div>
   )
