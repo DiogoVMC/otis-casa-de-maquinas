@@ -66,6 +66,15 @@ Outros testes:
 | Tudo o que acontece fica no histórico do chamado | `App.jsx`, função `atualizarOcorrencia` |
 | Indicadores calculados com os chamados reais | `Indicadores.jsx` |
 
+## Próximas funcionalidades
+
+Ainda não fazem parte do MVP e ficam para as próximas versões:
+
+- Cadastro e edição de prédios, elevadores e técnicos pela central (hoje o cadastro inicial fica em `src/dados/dadosIniciais.js`)
+- Servidor e banco de dados, para cada pessoa usar o próprio celular com os dados sincronizados
+- Notificação no celular do técnico quando chegar um chamado
+- Distância e rota do técnico até o prédio por GPS
+
 ## Usuários de teste
 
 | Perfil | Login | Senha |
